@@ -88,7 +88,6 @@ function App() {
         <Route path="/admin-historia" element={<Admin_Historia />} />
       </Routes>
 
-      {/* 👇 Cerrar correctamente el fragmento */}
       <Footer />
     </Router>
   );
