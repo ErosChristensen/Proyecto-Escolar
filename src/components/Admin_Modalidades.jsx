@@ -132,6 +132,8 @@ function ModalidadesAdmin() {
 
     useEffect(() => setTitulo(p.titulo ?? ""), [p.titulo]);
     useEffect(() => setContenido(p.contenido ?? ""), [p.contenido]);
+    useEffect(() => setTitulo(p.titulo ?? ""), [p.titulo]);
+    useEffect(() => setContenido(p.contenido ?? ""), [p.contenido]);
 
     const handleBlurTitulo = () => {
       if (titulo !== (p.titulo ?? "")) persistLocalChange(p.id, "titulo", titulo, modalidadKey);
@@ -237,6 +239,49 @@ function ModalidadesAdmin() {
   const toggleElectro = () => {
     setMostrarElectro(prev => !prev);
     setMostrarProgramacion(false);
+  };
+
+  // 👉 Función para guardar los cambios
+  const handleGuardar = async (tipo) => {
+    const dataToSend =
+      tipo === "programacion" ? pildorasProg : pildorasElectro;
+
+    try {
+      const res = await fetch("http://localhost:3000/api/admin/modalidades/guardar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo, data: dataToSend }),
+      });
+
+      if (!res.ok) throw new Error("Error en la respuesta del servidor");
+      const result = await res.json();
+
+      toast.success(`Cambios en ${tipo.toUpperCase()} guardados con éxito ✨`, {
+        style: {
+          borderRadius: "12px",
+          background: "#333",
+          color: "#fff",
+          padding: "14px 20px",
+          fontWeight: "600",
+        },
+        iconTheme: {
+          primary: "#f97316",
+          secondary: "#fff",
+        },
+      });
+    } catch (error) {
+      console.error("Error al guardar:", error);
+      toast.error("Hubo un error al guardar los cambios 😢", {
+        style: {
+          borderRadius: "12px",
+          background: "#fff",
+          color: "#ff3333",
+          padding: "14px 20px",
+          fontWeight: "600",
+          border: "2px solid #ff3333",
+        },
+      });
+    }
   };
 
   // ---------- Manejo de imágenes ----------
@@ -473,6 +518,7 @@ function ModalidadesAdmin() {
 
   return (
     <>
+      <Toaster position="top-center" reverseOrder={false} />
       <NavAdmin />
       <Toaster position="top-right" />
       <div className="pt-28 flex flex-col justify-center items-center min-h-screen bg-gray-100 px-3 sm:px-6 py-10 space-y-10">
