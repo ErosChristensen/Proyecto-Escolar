@@ -5,10 +5,26 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export default function Noticias_elegida({ noticia, onClose }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const media = noticia?.multimedia || [];
+  // 🔹 Normaliza el array de imágenes/videos
+  const media =
+    noticia?.multimedia ||
+    (Array.isArray(noticia?.imagenes)
+      ? noticia.imagenes.map((url) =>
+          url.startsWith("http")
+            ? url
+            : `http://localhost:3000${url}`
+        )
+      : [noticia?.imagen1, noticia?.imagen2, noticia?.imagen3, noticia?.imagen4]
+          .filter(Boolean)
+          .map((url) =>
+            url.startsWith("http")
+              ? url
+              : `http://localhost:3000${url}`
+          ));
 
   const isVideo = (url) =>
     url?.endsWith(".mp4") || url?.endsWith(".webm") || url?.endsWith(".ogg");
+
 
   const formatoFecha = (fecha) => {
     if (!fecha) return "";

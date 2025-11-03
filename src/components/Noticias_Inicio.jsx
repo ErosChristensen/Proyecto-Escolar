@@ -15,23 +15,11 @@ function Noticias_Inicio() {
         <section className="relative bg-[#0a501a] text-white overflow-visible">
           {/* Contenido centrado dentro del bloque verde.
               Cambia h-[460px] para hacer el bloque más/menos alto. */}
-          <div className="flex items-center justify-center h-[460px]">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold">
+          <div className="flex items-center justify-center h-[250px] mb-20 ">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold">
               NOTICIAS
             </h1>
           </div>
-
-          {/* SVG en el borde inferior que crea el corte diagonal.
-              Cambia h-[200px] para la altura del corte y modifica 'L100,25' en el path
-              para hacer la inclinación más/menos pronunciada. */}
-          <svg
-            className="absolute left-0 bottom-0 w-full h-[200px]"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path d="M0,78 L100,25 L100,100 L0,100 Z" fill="#ffffff" />
-          </svg>
         </section>
       </div>
 

@@ -36,7 +36,7 @@ function Inicio_Modalidades() {
         onClick={() => navigate("/modalidad")}
         className="border-2 border-white text-white px-6 py-2 rounded-md font-bold hover:bg-white hover:text-black transition"
       >
-        MÁS INFORMACIÓN
+        VER MÁS INFORMACIÓN
       </button>
     </div>
   );

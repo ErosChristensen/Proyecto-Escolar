@@ -5,7 +5,7 @@ export default function Aviso() {
   const hoy = new Date();
 
   // Definimos el rango: desde el 25 de octubre hasta el 7 de noviembre
-  const inicio = new Date(hoy.getFullYear(), 9, 15); // mes 9 = octubre
+  const inicio = new Date(hoy.getFullYear(), 9, 25); // mes 9 = octubre
   const fin = new Date(hoy.getFullYear(), 10, 7);   // mes 10 = noviembre
 
   // Mostrar solo si la fecha actual está entre esas fechas

@@ -1,18 +1,53 @@
 import React, { useState, useEffect } from "react";
 import NavAdmin from "./NavAdmin.jsx";
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
+import { FileText } from "lucide-react";
+
+const toastConfirm = (message) => {
+  return new Promise((resolve) => {
+    const id = toast(
+      (t) => (
+        <div className="flex flex-col gap-4 items-center justify-center p-4">
+          <span className="text-base sm:text-lg text-center">{message}</span>
+          <div className="flex justify-center gap-4 mt-3">
+            <button
+              onClick={() => { toast.dismiss(t.id); resolve(true); }}
+              className="px-6 py-2 bg-gray-800 text-white rounded-full hover:bg-gray-700 transition font-semibold"
+            >
+              Sí
+            </button>
+            <button
+              onClick={() => { toast.dismiss(t.id); resolve(false); }}
+              className="px-6 py-2 bg-gray-300 text-gray-800 rounded-full hover:bg-gray-400 transition font-semibold"
+            >
+              No
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        duration: Infinity,
+        style: { minWidth: "300px", maxWidth: "90vw", borderRadius: "12px", padding: "1rem", textAlign: "center" },
+        position: "top-center",
+      }
+    );
+  });
+};
 
 function AdminInicio() {
   const [editando, setEditando] = useState(false);
   const [preinscriptos, setPreinscriptos] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // NUEVO: datos de inicio.json y flag de guardado
   const [inicioData, setInicioData] = useState(null);
   const [savingInicio, setSavingInicio] = useState(false);
 
   const botonGuardar =
     "px-5 py-2 bg-orange-400 hover:bg-orange-300 text-white font-bold rounded-full transition w-full sm:w-auto";
+
+  const token = localStorage.getItem("token");
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
 
   useEffect(() => {
     fetchPreinscriptos();
@@ -22,7 +57,8 @@ function AdminInicio() {
   const fetchPreinscriptos = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:3000/api/admin/registro/preinscripcion"
+        "http://localhost:3000/api/admin/registro/preinscripcion",
+        { headers: { ...authHeaders } }
       );
       setPreinscriptos(res.data);
     } catch (error) {
@@ -41,111 +77,101 @@ function AdminInicio() {
   };
 
   const handleAlta = async (id) => {
-    if (!window.confirm("¿Dar de alta este preinscripto?")) return;
+    const confirm = await toastConfirm("¿Dar de alta este preinscripto?");
+    if (!confirm) return;
+
     setLoading(true);
+    const toastId = toast.loading("Procesando alta...");
     try {
-      await axios.post(`http://localhost:3000/api/admin/registro/alta/${id}`);
-      alert("✅ Alumno dado de alta correctamente");
+      await axios.post(
+        `http://localhost:3000/api/admin/registro/alta/${id}`,
+        {},
+        { headers: { ...authHeaders } }
+      );
+      toast.success("Alumno dado de alta correctamente", { id: toastId });
       fetchPreinscriptos();
     } catch (error) {
       console.error("Error al dar de alta:", error);
-      alert("Error al dar de alta");
+      toast.error("Error al dar de alta. Revisá la consola.", { id: toastId });
     } finally {
       setLoading(false);
     }
   };
 
   const handleBaja = async (id) => {
-    if (!window.confirm("¿Eliminar este preinscripto?")) return;
+    const confirm = await toastConfirm("¿Eliminar este preinscripto?");
+    if (!confirm) return;
+
     setLoading(true);
+    const toastId = toast.loading("Eliminando preinscripto...");
     try {
-      await axios.delete(`http://localhost:3000/api/admin/registro/baja/${id}`);
-      alert("🗑️ Preinscripto eliminado");
+      await axios.delete(
+        `http://localhost:3000/api/admin/registro/baja/${id}`,
+        { headers: { ...authHeaders } }
+      );
+      toast.success("Preinscripto eliminado correctamente", { id: toastId });
       fetchPreinscriptos();
     } catch (error) {
       console.error("Error al dar de baja:", error);
-      alert("Error al dar de baja");
+      toast.error("Error al eliminar preinscripto. Revisá la consola.", { id: toastId });
     } finally {
       setLoading(false);
     }
   };
 
-  // Guarda los cambios respetando TU esquema JSON (sin 'contactos')
   const handleGuardarInicio = async (e) => {
     e.preventDefault();
     if (!inicioData) {
-      alert("No se cargaron los datos iniciales. Recargá la página e intentá de nuevo.");
+      toast.error("No se cargaron los datos iniciales. Recargá la página e intentá de nuevo.");
       return;
     }
-    if (!window.confirm("¿Guardar cambios en la página de inicio?")) return;
+
+    const confirm = await toastConfirm("¿Guardar cambios en la página de inicio?");
+    if (!confirm) return;
 
     setSavingInicio(true);
     try {
       const form = document.getElementById("inicioForm");
       const fd = new FormData(form);
 
-      // Empezamos con lo que ya existe para preservar cualquier campo extra
       const payload = { ...inicioData };
 
-      // Campos principales (coinciden con tu JSON)
-      payload.titulo_principal =
-        fd.get("titulo_principal") !== null ? fd.get("titulo_principal") : (inicioData.titulo_principal || "");
+      payload.titulo_principal = fd.get("titulo_principal") ?? inicioData.titulo_principal ?? "";
+      payload.titulo_sobre_escuela = fd.get("titulo_sobre_escuela") ?? inicioData.titulo_sobre_escuela ?? "";
+      payload.modalidad_1 = fd.get("modalidad_1") ?? inicioData.modalidad_1 ?? "";
+      payload.modalidad_2 = fd.get("modalidad_2") ?? inicioData.modalidad_2 ?? "";
+      payload.valor1 = fd.get("valor1") ?? inicioData.valor1 ?? "";
+      payload.valor2 = fd.get("valor2") ?? inicioData.valor2 ?? "";
+      payload.valor3 = fd.get("valor3") ?? inicioData.valor3 ?? "";
+      payload.valor4 = fd.get("valor4") ?? inicioData.valor4 ?? "";
 
-      payload.titulo_sobre_escuela =
-        fd.get("titulo_sobre_escuela") !== null ? fd.get("titulo_sobre_escuela") : (inicioData.titulo_sobre_escuela || "");
+      payload.descripcion_escuela_parrafo_1 = fd.get("descripcion_escuela_parrafo_1") ?? inicioData.descripcion_escuela_parrafo_1 ?? "";
+      payload.descripcion_escuela_parrafo_2 = fd.get("descripcion_escuela_parrafo_2") ?? inicioData.descripcion_escuela_parrafo_2 ?? "";
 
-      // Modalidades
-      payload.modalidad_1 = fd.get("modalidad_1") !== null ? fd.get("modalidad_1") : (inicioData.modalidad_1 || "");
-      payload.modalidad_2 = fd.get("modalidad_2") !== null ? fd.get("modalidad_2") : (inicioData.modalidad_2 || "");
+      payload.taller_1 = fd.get("taller_1") ?? inicioData.taller_1 ?? "";
+      payload.taller_2 = fd.get("taller_2") ?? inicioData.taller_2 ?? "";
+      payload.taller_3 = fd.get("taller_3") ?? inicioData.taller_3 ?? "";
+      payload.taller_4 = fd.get("taller_4") ?? inicioData.taller_4 ?? "";
 
-      // Valores
-      payload.valor1 = fd.get("valor1") !== null ? fd.get("valor1") : (inicioData.valor1 || "");
-      payload.valor2 = fd.get("valor2") !== null ? fd.get("valor2") : (inicioData.valor2 || "");
-      payload.valor3 = fd.get("valor3") !== null ? fd.get("valor3") : (inicioData.valor3 || "");
-      payload.valor4 = fd.get("valor4") !== null ? fd.get("valor4") : (inicioData.valor4 || "");
-
-      // Descripciones (evitamos mezclar ?? con || - usamos comprobación explícita)
-      const d1 = fd.get("descripcion_escuela_parrafo_1");
-      const d2 = fd.get("descripcion_escuela_parrafo_2");
-      payload.descripcion_escuela_parrafo_1 =
-        d1 !== null && d1 !== undefined ? d1 : (inicioData.descripcion_escuela_parrafo_1 || "");
-      payload.descripcion_escuela_parrafo_2 =
-        d2 !== null && d2 !== undefined ? d2 : (inicioData.descripcion_escuela_parrafo_2 || "");
-
-      // Talleres individuales (taller_1..taller_4)
-      payload.taller_1 = fd.get("taller_1") !== null ? fd.get("taller_1") : (inicioData.taller_1 || "");
-      payload.taller_2 = fd.get("taller_2") !== null ? fd.get("taller_2") : (inicioData.taller_2 || "");
-      payload.taller_3 = fd.get("taller_3") !== null ? fd.get("taller_3") : (inicioData.taller_3 || "");
-      payload.taller_4 = fd.get("taller_4") !== null ? fd.get("taller_4") : (inicioData.taller_4 || "");
-
-      // También actualizamos el array 'talleres' (nombre+descripcion), preservando descripciones si no se editan
       const talleresArr = [];
       const existingTalleres = Array.isArray(inicioData.talleres) ? inicioData.talleres : [];
       for (let i = 0; i < 4; i++) {
-        const nombre =
-          fd.get(`taller_nombre_${i}`) !== null
-            ? fd.get(`taller_nombre_${i}`)
-            : (existingTalleres[i]?.nombre ?? payload[`taller_${i + 1}`] ?? "");
-        const descripcion =
-          fd.get(`taller_desc_${i}`) !== null
-            ? fd.get(`taller_desc_${i}`)
-            : (existingTalleres[i]?.descripcion ?? "");
+        const nombre = fd.get(`taller_nombre_${i}`) ?? existingTalleres[i]?.nombre ?? payload[`taller_${i + 1}`] ?? "";
+        const descripcion = fd.get(`taller_desc_${i}`) ?? existingTalleres[i]?.descripcion ?? "";
         talleresArr.push({ nombre, descripcion });
       }
       payload.talleres = talleresArr;
 
-      // Preguntas frecuentes (hasta 4) — mantenemos numeración y preservamos existentes
       const faqs = [];
       const existingFaqs = Array.isArray(inicioData.preguntas_frecuentes) ? inicioData.preguntas_frecuentes : [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 6; i++) {
         const pregunta = fd.get(`faq_pregunta_${i}`);
         const respuesta = fd.get(`faq_respuesta_${i}`);
-
         if ((pregunta && pregunta.trim() !== "") || (respuesta && respuesta.trim() !== "")) {
           faqs.push({
             numero: String(i + 1),
-            pregunta: pregunta !== null ? pregunta : (existingFaqs[i]?.pregunta ?? ""),
-            respuesta: respuesta !== null ? respuesta : (existingFaqs[i]?.respuesta ?? ""),
+            pregunta: pregunta ?? existingFaqs[i]?.pregunta ?? "",
+            respuesta: respuesta ?? existingFaqs[i]?.respuesta ?? "",
           });
         } else if (existingFaqs[i]) {
           faqs.push(existingFaqs[i]);
@@ -153,15 +179,14 @@ function AdminInicio() {
       }
       if (faqs.length > 0) payload.preguntas_frecuentes = faqs;
 
-      // Guardamos con PUT (tu endpoint ya lo maneja)
-      await axios.put("http://localhost:3000/api/inicio", payload);
+      await axios.put("http://localhost:3000/api/inicio", payload, { headers: { ...authHeaders } });
 
       setInicioData(payload);
       setEditando(false);
-      alert("✅ Cambios guardados correctamente");
+      toast.success("Cambios guardados correctamente");
     } catch (error) {
       console.error("Error guardando inicio.json:", error);
-      alert("❌ Error al guardar. Mirá la consola del navegador.");
+      toast.error("Error al guardar. Mirá la consola del navegador.");
     } finally {
       setSavingInicio(false);
     }
@@ -170,6 +195,7 @@ function AdminInicio() {
   return (
     <>
       <NavAdmin />
+      <Toaster position="top-center" reverseOrder={false} />
 
       <div className="pt-28 flex justify-center items-start min-h-screen bg-gray-100 px-3 sm:px-6 py-10">
         <div className="bg-white shadow-xl rounded-2xl p-5 sm:p-8 w-full max-w-6xl border-4 border-orange-400 space-y-10">
@@ -274,7 +300,7 @@ function AdminInicio() {
                 {/* Preguntas frecuentes (hasta 4) */}
                 <div className="space-y-4">
                   <h3 className="font-bold text-gray-700 text-sm sm:text-base">Preguntas Frecuentes</h3>
-                  {Array.from({ length: 4 }).map((_, i) => (
+                  {Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="space-y-2">
                       <input
                         name={`faq_pregunta_${i}`}
@@ -286,9 +312,10 @@ function AdminInicio() {
                         name={`faq_respuesta_${i}`}
                         defaultValue={(inicioData && inicioData.preguntas_frecuentes && inicioData.preguntas_frecuentes[i]?.respuesta) || ""}
                         placeholder={`Respuesta ${i + 1}`}
-                        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-                        rows={2}
+                        className="w-full border border-gray-300 rounded-md px-3 py-3 text-base resize-y min-h-[100px]"
+                        rows={5}
                       />
+
                     </div>
                   ))}
                 </div>
@@ -355,39 +382,58 @@ function AdminInicio() {
                         </td>
 
                         {/* Cuilts (usa url_pdf1) */}
-                        <td className="border border-gray-300 px-2 py-1">
+                        {/* Cuilts (usa url_pdf1, soporta varios enlaces) */}
+                        {/* Cuilts (usa url_pdf1, soporta varios enlaces con íconos) */}
+                        {/* Cuilts (usa url_pdf1, soporta varios enlaces con íconos) */}
+                        <td className="border border-gray-300 px-6 py-6 min-w-[160px]">
                           {p.url_pdf1 ? (
-                            <a
-                              href={p.url_pdf1}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-500 underline"
-                            >
-                              Ver CUILs de nucleo familiar
-                            </a>
+                            p.url_pdf1.split("|").map((link, i) => (
+                              <div key={i} className="flex items-center justify-center gap-2">
+                                <FileText className="w-6 h-6 text-orange-500" />
+                                <a
+                                  href={link.trim()}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:underline"
+                                >
+                                  Ver CUIL {p.url_pdf1.split("|").length > 1 ? i + 1 : ""}
+                                </a>
+                              </div>
+                            ))
                           ) : (
                             "—"
                           )}
                         </td>
+
+
+
+
 
                         {/* Mail */}
                         <td className="border border-gray-300 px-2 py-1">{p.mail}</td>
 
-                        {/* Archivos varios (usa url_pdf2) */}
-                        <td className="border border-gray-300 px-2 py-1">
+
+                        <td className="border border-gray-300 px-2 py-1 min-w-[160px]">
                           {p.url_pdf2 ? (
-                            <a
-                              href={p.url_pdf2}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-500 underline"
-                            >
-                              Ver PDFs adjuntos
-                            </a>
+                            p.url_pdf2.split("|").map((link, i) => (
+                              <div key={i} className="flex items-center justify-center gap-1">
+                                <FileText className="w-4 h-4 text-orange-500" />
+                                <a
+                                  href={link.trim()}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:underline"
+                                >
+                                  Ver archivo {p.url_pdf2.split("|").length > 1 ? i + 1 : ""}
+                                </a>
+                              </div>
+                            ))
                           ) : (
                             "—"
                           )}
                         </td>
+
+
 
                         {/* Botones */}
                         <td className="border border-gray-300 px-2 py-1">
@@ -413,8 +459,8 @@ function AdminInicio() {
               </table>
             </div>
           </div>
-                    <div className="text-center text-md text-gray-500">
-            Recuerde que los datos cargados en esta sección representan a la institución. Verifique su exactitud antes de publicar. Todo lo que se publique será visible para la comunidad educativa. 
+          <div className="text-center text-md text-gray-500">
+            Recuerde que los datos cargados en esta sección representan a la institución. Verifique su exactitud antes de publicar. Todo lo que se publique será visible para la comunidad educativa.
           </div>
         </div>
       </div>

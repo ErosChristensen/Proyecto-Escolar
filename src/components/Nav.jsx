@@ -10,15 +10,16 @@ function Nav() {
     <header className="bg-black text-white px-6 sm:px-12 lg:px-20 py-4">
       <div className="flex justify-between items-center">
    
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="Logo" className="w-12 h-12" />
-          <div className="font-bold leading-tight text-sm sm:text-base">
+        {/* Logo + Texto */}
+        <Link to="/" className="flex items-center gap-3">
+          <img src={logo} alt="Logo" className="w-20 h-20" />
+          <div className="font-bold leading-tight text-lm sm:text-lg md:text-xl">
             <p>EEST N1</p>
             <p>REPÚBLICA DE MÉXICO</p>
           </div>
-        </div>
+        </Link>
 
-
+        {/* Menú Desktop */}
         <nav className="hidden md:flex gap-8 font-semibold text-lg">
           <Link to="/" className="hover:text-gray-400">Inicio</Link>
           <Link to="/noticias" className="hover:text-gray-400">Noticias</Link>
@@ -26,7 +27,7 @@ function Nav() {
           <Link to="/institucion" className="hover:text-gray-400">Institución</Link>
         </nav>
 
-
+        {/* Botón menú móvil */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           className="md:hidden text-2xl focus:outline-none"
@@ -35,6 +36,7 @@ function Nav() {
         </button>
       </div>
 
+      {/* Menú móvil */}
       {menuOpen && (
         <nav className="flex flex-col gap-4 mt-4 md:hidden font-semibold text-lg">
           <Link to="/" className="hover:text-gray-400" onClick={() => setMenuOpen(false)}>Inicio</Link>

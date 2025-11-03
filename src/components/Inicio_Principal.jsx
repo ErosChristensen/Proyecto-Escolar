@@ -30,14 +30,15 @@ function Inicio_Principal() {
           <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white max-w-3xl leading-snug drop-shadow-lg">
             {/* Si el título contiene "Y", hacemos un salto de línea para separar */}
             {titulo_principal.split("Y").map((line, idx, arr) =>
-              idx < arr.length - 1 ? (
-                <>
-                  {line} <br />
-                </>
-              ) : (
-                line
-              )
-            )}
+  idx < arr.length - 1 ? (
+    <span key={idx}>
+      {line} <br />
+    </span>
+  ) : (
+    <span key={idx}>{line}</span>
+  )
+)}
+
           </h1>
         </div>
       </div>

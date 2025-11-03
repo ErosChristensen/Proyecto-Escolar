@@ -10,18 +10,19 @@ export default function Noticias_Contenido() {
       try {
         const res = await fetch("http://localhost:3000/api/noticias");
         const data = await res.json();
-
         const normalizarNoticia = (n) => {
           const base = "http://localhost:3000";
+          const imagenes = (n.imagenes || []).map((url) =>
+            url.startsWith("http") ? url : `${base}${url}`
+          );
+
           return {
             ...n,
-            multimedia: [n.imagen1, n.imagen2, n.imagen3, n.imagen4]
-              .filter(Boolean)
-              .map((img) => `${base}${img}`),
+            multimedia: imagenes,
           };
         };
-
-        setNoticias((data.items || []).map(normalizarNoticia));
+        const arrayNoticias = Array.isArray(data) ? data : data.items || [];
+        setNoticias(arrayNoticias.map(normalizarNoticia));
       } catch (err) {
         console.error("Error al cargar las noticias:", err);
       }
@@ -29,6 +30,7 @@ export default function Noticias_Contenido() {
 
     fetchNoticias();
   }, []);
+
 
   function formatearFecha(fechaStr) {
     const fecha = new Date(fechaStr);

@@ -5,6 +5,7 @@ import { toast, ToastContainer, Slide } from "react-toastify";
 
 function FormularioValidacion() {
   const [showModal, setShowModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const toastCustom = (mensaje, tipo = "info") => {
     toast(mensaje, {
@@ -30,6 +31,8 @@ function FormularioValidacion() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+
     const formData = new FormData(e.target);
     const dni = formData.get("dni");
     const nombre = formData.get("nombre");
@@ -58,13 +61,15 @@ function FormularioValidacion() {
     } catch (err) {
       console.error(err);
       toastCustom("Error solicitando el código", "error");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <>
       <Nav />
-      <div className="min-h-screen flex flex-col lg:flex-row items-center justify-center mt-[-100px] px-10 sm:px-10 lg:px-20 py-10 gap-10">
+      <div className="min-h-screen flex flex-col lg:flex-row items-center justify-center px-10 sm:px-10 lg:px-20 py-10 gap-10">
         <div className="lg:w-1/2 max-w-md text-center lg:text-left">
           <h1 className="text-5xl font-extrabold text-orange-500 mb-4">¡Bienvenido!</h1>
           <h3 className="text-lg text-gray-700 mb-4">
@@ -77,12 +82,10 @@ function FormularioValidacion() {
 
         <div className="lg:w-1/2 max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 sm:p-10">
           <form onSubmit={handleSubmit}>
-            {[
-              { label: "Nombre completo", name: "nombre", type: "text" },
+            {[{ label: "Nombre completo", name: "nombre", type: "text" },
               { label: "Apellido completo", name: "apellido", type: "text" },
               { label: "DNI", name: "dni", type: "text", pattern: "\\d{7,8}", maxLength: 8 },
-              { label: "Gmail", name: "email", type: "email" },
-            ].map((field, i) => (
+              { label: "Gmail", name: "email", type: "email" }].map((field, i) => (
               <div key={i} className="mb-4">
                 <label className="block mb-2 font-bold text-gray-800">{field.label}:</label>
                 <input
@@ -92,12 +95,39 @@ function FormularioValidacion() {
                   maxLength={field.maxLength || undefined}
                   required
                   className="w-full p-3 border border-gray-300 rounded-xl focus:ring-4 focus:ring-orange-400 text-lg"
+                  disabled={loading}
                 />
               </div>
             ))}
 
-            <button className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 rounded-3xl font-bold text-lg shadow-lg transition-all">
-              Continuar
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 rounded-3xl font-bold text-lg shadow-lg flex justify-center items-center gap-2 transition-all"
+            >
+              {loading && (
+                <svg
+                  className="animate-spin h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                  />
+                </svg>
+              )}
+              {loading ? "Verificando..." : "Continuar"}
             </button>
           </form>
         </div>

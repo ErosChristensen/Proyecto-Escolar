@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Nav from "./Nav.jsx";
 import fondo from "../assets/img/FondoInicio.png";
 import herramientas from "../assets/img/herramientas.png";
@@ -6,11 +6,37 @@ import tuerca from "../assets/img/tuerca.png";
 import herreria from "../assets/img/herreria.png";
 import enchufe from "../assets/img/enchufe.png";
 import { useHistoria } from "../hooks/useHistoria";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function Institucion() {
   const { historiaData, loading } = useHistoria();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const selectedTallerIndex = location.state?.selectedTallerIndex;
 
-  if (loading) return <p className="text-center py-20">Cargando...</p>;
+  const tallerRefs = useRef([]);
+
+useEffect(() => {
+  if (
+    selectedTallerIndex !== undefined &&
+    historiaData?.talleres &&
+    tallerRefs.current[selectedTallerIndex]
+  ) {
+    // Delay para asegurarnos de que el DOM se haya renderizado
+    const timeout = setTimeout(() => {
+      tallerRefs.current[selectedTallerIndex].scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 100); // 100ms está bien
+
+    return () => clearTimeout(timeout);
+  }
+}, [selectedTallerIndex, historiaData]);
+
+
+  if (loading)
+    return <p className="text-center py-20">Cargando...</p>;
   if (!historiaData)
     return <p className="text-center py-20">Error cargando datos de historia.</p>;
 
@@ -54,9 +80,10 @@ function Institucion() {
       {/* NUESTRA ESCUELA */}
       <section className="flex justify-center bg-white py-[60px] px-6 sm:px-10">
         <div className="max-w-[850px] text-center">
-          <h2 className="text-[1.8rem] sm:text-[2rem] font-bold mb-[10px]">NUESTRA ESCUELA</h2>
+          <h2 className="text-[1.8rem] sm:text-[2rem] font-bold mb-[10px]">
+            NUESTRA ESCUELA
+          </h2>
           <div className="w-[120px] h-[3px] bg-[#e67e22] mx-auto mb-[30px]"></div>
-
           <div className="space-y-6 text-[#666] text-[1rem] leading-relaxed text-justify">
             <p>{descripcion_escuela_parrafo_1}</p>
             <p>{descripcion_escuela_parrafo_2}</p>
@@ -71,10 +98,10 @@ function Institucion() {
       >
         <div className="absolute inset-0 bg-black/50"></div>
         <div className="relative z-10 max-w-[1100px] mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-10">INFORMACIÓN ÚTIL</h2>
-
+          <h2 className="text-2xl sm:text-3xl font-bold mb-10">
+            INFORMACIÓN ÚTIL
+          </h2>
           <div className="grid gap-[50px] md:gap-[70px] grid-cols-1 md:grid-cols-3 text-left">
-            {/* AUTORIDADES */}
             <div>
               <h3 className="inline-block bg-[#2e7d32] text-white font-bold text-[1.1rem] px-[15px] py-[10px] rounded mb-[15px]">
                 AUTORIDADES
@@ -85,16 +112,12 @@ function Institucion() {
                 </p>
               ))}
             </div>
-
-            {/* UBICACIÓN */}
             <div>
               <h3 className="inline-block bg-[#2e7d32] text-white font-bold text-[1.1rem] px-[15px] py-[10px] rounded mb-[15px]">
                 UBICACIÓN
               </h3>
               <p>{ubicacion}</p>
             </div>
-
-            {/* HORARIOS */}
             <div>
               <h3 className="inline-block bg-[#2e7d32] text-white font-bold text-[1.1rem] px-[15px] py-[10px] rounded mb-[15px]">
                 HORARIOS DE ATENCIÓN
@@ -107,16 +130,19 @@ function Institucion() {
 
       {/* MODALIDADES */}
       <section className="text-center bg-white py-[50px] mt-[30px] px-6">
-        <h2 className="font-extrabold text-black text-[1.5rem] sm:text-[2rem] mb-[10px]">
-          NUESTRAS ESPECIALIDADES
-        </h2>
+        <h2 className="font-extrabold text-black text-[1.5rem] sm:text-[2rem] mb-[10px]">NUESTRAS ESPECIALIDADES</h2>
         <hr className="w-[60%] mx-auto mb-[30px] border border-[#e99254]" />
-
         <div className="flex flex-col sm:flex-row justify-center items-center gap-[20px] sm:gap-[40px] mb-[80px]">
-          <button className="bg-[#e99254] text-white font-bold px-[30px] py-[15px] text-[16px] hover:bg-[#d87f42] transition w-[200px] sm:w-auto">
+          <button
+            onClick={() => navigate("/modalidad", { state: { selected: "programacion" } })}
+            className="bg-[#e99254] text-white font-bold px-[30px] py-[15px] text-[16px] hover:bg-[#d87f42] transition w-[200px] sm:w-auto"
+          >
             {modalidad_1}
           </button>
-          <button className="bg-[#e99254] text-white font-bold px-[30px] py-[15px] text-[16px] hover:bg-[#d87f42] transition w-[200px] sm:w-auto">
+          <button
+            onClick={() => navigate("/modalidad", { state: { selected: "electromecanica" } })}
+            className="bg-[#e99254] text-white font-bold px-[30px] py-[15px] text-[16px] hover:bg-[#d87f42] transition w-[200px] sm:w-auto"
+          >
             {modalidad_2}
           </button>
         </div>
@@ -126,6 +152,7 @@ function Institucion() {
           {talleres.map((taller, index) => (
             <div
               key={index}
+              ref={(el) => (tallerRefs.current[index] = el)}
               className="w-full sm:w-[400px] lg:w-[550px] text-center flex flex-col items-center"
             >
               <div className="bg-[#2f7d32] w-[120px] sm:w-[140px] h-[120px] sm:h-[140px] rounded-full flex items-center justify-center mb-[20px]">
@@ -136,37 +163,30 @@ function Institucion() {
                 />
               </div>
               <h3 className="font-extrabold mb-[15px] text-lg">{taller.nombre}</h3>
-              <p className="text-[#777] text-[15px] leading-relaxed text-justify px-4">
-                {taller.descripcion}
-              </p>
+              <p className="text-[#777] text-[15px] leading-relaxed text-justify px-4">{taller.descripcion}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* BLOQUE DE VALORES */}
-<section
-  className="relative bg-cover bg-center text-white text-center h-[400px] sm:h-[500px] lg:h-[600px] flex items-center justify-center mt-[100px] mb-[50px] "
-  style={{ backgroundImage: `url(${fondo})` }}>
-          <div className="absolute inset-0 bg-black/45"></div>
-          <div className="relative z-10 max-w-[900px] px-[10px]">
-            <h2 className="text-[28px] sm:text-[36px] md:text-[40px] font-extrabold mb-[30px] leading-tight">
-              {titulo_sobre_escuela}
-            </h2>
-            <div className="flex flex-wrap justify-center items-center gap-[15px] sm:gap-[25px]">
-              <span className="font-bold text-[18px] sm:text-[22px] md:text-[24px]">{valor1}</span>
-              <div className="hidden sm:block w-[2px] h-[25px] bg-white"></div>
-              <span className="font-bold text-[18px] sm:text-[22px] md:text-[24px]">{valor2}</span>
-              <div className="hidden sm:block w-[2px] h-[25px] bg-white"></div>
-              <span className="font-bold text-[18px] sm:text-[22px] md:text-[24px]">{valor3}</span>
-              <div className="hidden sm:block w-[2px] h-[25px] bg-white"></div>
-              <span className="font-bold text-[18px] sm:text-[22px] md:text-[24px]">{valor4}</span>
-            </div>
+      {/* BLOQUE DE VALORES */}
+      <section className="relative bg-cover bg-center text-white text-center flex items-center justify-center mt-20 mb-12 min-h-[350px] sm:min-h-[500px] lg:min-h-[600px] px-4" style={{ backgroundImage: `url(${fondo})` }}>
+        <div className="absolute inset-0 bg-black/50"></div>
+        <div className="relative z-10 max-w-4xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold mb-6 sm:mb-8 leading-tight px-2">{titulo_sobre_escuela}</h2>
+          <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 md:gap-8">
+            <span className="font-bold text-lg sm:text-xl md:text-2xl">{valor1}</span>
+            <div className="hidden sm:block w-[2px] h-[25px] bg-white opacity-70"></div>
+            <span className="font-bold text-lg sm:text-xl md:text-2xl">{valor2}</span>
+            <div className="hidden sm:block w-[2px] h-[25px] bg-white opacity-70"></div>
+            <span className="font-bold text-lg sm:text-xl md:text-2xl">{valor3}</span>
+            <div className="hidden sm:block w-[2px] h-[25px] bg-white opacity-70"></div>
+            <span className="font-bold text-lg sm:text-xl md:text-2xl">{valor4}</span>
           </div>
-        </section>
+        </div>
       </section>
     </>
   );
 }
 
 export default Institucion;
-

@@ -21,7 +21,7 @@ export function useHistoria() {
     // Ideal para hacer fetch de datos una vez al inicio.
 
     // Trae el JSON del backend
-    fetch("http://localhost:3000/api/historia") // 🔹 Ajustá esta URL según tu backend (ruta API que sirva el JSON)
+    fetch("http://localhost:3000/api/historia") //  Ajustá esta URL según tu backend (ruta API que sirva el JSON)
       .then((res) => res.json()) 
       // .then: cuando llega la respuesta (res), la transformamos a JSON.
       // Si el servidor no responde con JSON válido, esto lanzará un error y saltará al .catch.

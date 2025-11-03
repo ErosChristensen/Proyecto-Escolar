@@ -1,19 +1,20 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { useInicio } from "../hooks/useInicio";
-// Importamos los íconos de los talleres
 import Carpinteria from "../assets/img/herramientas.png";
 import Herreria from "../assets/img/herreria.png";
 import Electricidad from "../assets/img/enchufe.png";
 import Hojalateria from "../assets/img/tuerca.png";
 
 function Inicio_Talleres() {
-  // Traemos los datos del backend
   const { inicioData, loading } = useInicio();
+  const navigate = useNavigate();
 
-  if (loading) return <p className="text-center py-20">Cargando...</p>;
-  if (!inicioData) return <p className="text-center py-20">Error cargando talleres.</p>;
+  if (loading)
+    return <p className="text-center py-20 text-gray-600">Cargando...</p>;
+  if (!inicioData)
+    return <p className="text-center py-20 text-red-600">Error cargando talleres.</p>;
 
-  // Creamos un array de talleres con los nombres que vienen del JSON
   const talleres = [
     { nombre: inicioData.taller_1, img: Carpinteria },
     { nombre: inicioData.taller_2, img: Herreria },
@@ -21,22 +22,37 @@ function Inicio_Talleres() {
     { nombre: inicioData.taller_4, img: Hojalateria },
   ];
 
+  const handleClick = (index) => {
+    // Redirige a Institucion pasando el índice del taller
+    navigate("/institucion", { state: { selectedTallerIndex: index } });
+  };
+
   return (
-    <section className="text-center py-40 bg-white">
-      <h2 className="text-3xl md:text-4xl font-bold mb-4">TALLERES</h2>
-      <p className="text-black font-medium mb-10">
-        Desde primer año hasta tercer año conseguirán habilidades en
+    <section className="bg-white text-center py-20 sm:py-24 px-6">
+      <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-green-800 mb-3">
+        TALLERES
+      </h2>
+      <p className="text-gray-700 text-sm sm:text-base md:text-lg font-medium mb-10 max-w-2xl mx-auto">
+        Desde primer año hasta tercer año los alumnos desarrollarán habilidades prácticas en los siguientes talleres:
       </p>
 
-      <div className="flex flex-wrap justify-center gap-10">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 justify-items-center">
         {talleres.map((taller, index) => (
-          <div key={index} className="flex flex-col items-center">
-            {/* Icono del taller */}
-            <div className="w-24 h-24 flex items-center justify-center rounded-full bg-green-700">
-              <img src={taller.img} alt={taller.nombre} className="w-12 h-12" />
+          <div
+            key={index}
+            onClick={() => handleClick(index)}
+            className="cursor-pointer flex flex-col items-center bg-transparent rounded-xl p-4 transition-all duration-300 w-full max-w-[180px] hover:scale-105"
+          >
+            <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-full bg-green-700 mb-3">
+              <img
+                src={taller.img}
+                alt={taller.nombre}
+                className="w-10 h-10 sm:w-12 sm:h-12"
+              />
             </div>
-            {/* Nombre del taller */}
-            <p className="mt-3 font-bold">{taller.nombre}</p>
+            <p className="text-gray-800 font-bold text-base sm:text-lg">
+              {taller.nombre}
+            </p>
           </div>
         ))}
       </div>

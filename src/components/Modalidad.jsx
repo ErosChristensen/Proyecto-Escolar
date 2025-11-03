@@ -3,17 +3,19 @@ import Fondo from "../assets/img/InicioModalidades.png";
 import Nav from "./Nav.jsx";
 import Modalidad_Programacion from "./Modalidad_Programacion.jsx";
 import Modalidad_Electromecanica from "./Modalidad_Electromecanica.jsx";
+import AvisoModalidad from "./avisoModalidad";
+import { useLocation } from "react-router-dom";
 
 function Modalidad() {
-  const [selected, setSelected] = useState("");
+  const location = useLocation();
+  const [selected, setSelected] = useState(location.state?.selected || "");
 
   return (
     <>
       <Nav />
 
-      {/* Fondo principal */}
       <div
-        className="relative w-full min-h-screen md:min-h-[110vh] flex flex-col justify-center items-center text-white overflow-hidden"
+        className="relative w-full min-h-[72vh] md:min-h-[82vh] flex flex-col justify-center items-center text-white overflow-hidden"
         style={{
           backgroundImage: `url(${Fondo})`,
           backgroundSize: "cover",
@@ -21,12 +23,12 @@ function Modalidad() {
           backgroundRepeat: "no-repeat",
         }}
       >
-        {/* Capa de oscurecimiento */}
+        {/* Capa oscura */}
         <div className="absolute inset-0 bg-black/50"></div>
 
-        {/* Contenido centrado */}
-<div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-8 py-16 sm:py-24 md:py-32 max-w-5xl transform -translate-y-6 sm:-translate-y-10 md:-translate-y-14">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 sm:mb-10 md:mb-16 leading-tight">
+        {/* Contenido */}
+        <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-8 py-16 sm:py-20 md:py-24 max-w-5xl transform -translate-y-4 sm:-translate-y-6 md:-translate-y-8">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-8 sm:mb-10 md:mb-14 leading-tight">
             MODALIDADES
           </h1>
 
@@ -62,6 +64,7 @@ function Modalidad() {
         {selected === "programacion" && <Modalidad_Programacion />}
         {selected === "electromecanica" && <Modalidad_Electromecanica />}
       </div>
+      <AvisoModalidad />
     </>
   );
 }
